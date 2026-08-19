@@ -1,0 +1,88 @@
+ <!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceWala | Best Plumbers & Electricians</title>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    
+
+</head>
+<body> 
+
+    
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-tools"></i> Service<span>Wala</span>
+        </div>
+        <button class="reg-btn" onclick="toggleRegForm()">
+            <i class="fas fa-user-plus"></i> Kaam Join Karein
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Ghar ka kaam? <br><span>Fikar Mat Karein!</span></h1>
+            <p>Best Plumbers, Electricians aur Carpenters ab aapki pahunch mein.</p>
+            
+            <div class="search-container">
+                <div class="input-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="serviceInput" placeholder="Kya dhund rahe hain? (e.g. Plumber)">
+                </div>
+                <div class="input-group border-left">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" id="cityInput" placeholder="Shehar ka naam">
+                </div>
+                <button onclick="searchWorkers()" class="search-btn">Dhundhein</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Results Section -->
+     <main class="container">
+        <h2 id="resultTitle">Hamare Top Workers</h2>
+        <div id="workerGrid" class="worker-grid">
+            <!-- Shuruat mein placeholder text  -->
+            <p class="empty-msg">Upar search karein aur apne liye best worker chunein.</p>
+        </div>
+    </main> 
+
+    <!-- Registration Modal (Popup) -->
+    <div id="regModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleRegForm()">&times;</span>
+            <h3><i class="fas fa-briefcase"></i> Worker Registration</h3>
+            <p>Apni jankari bharein taaki log aapko kaam de sakein.</p>
+            
+            <form id="regForm" onsubmit="event.preventDefault(); saveWorker();">
+                <input type="text" id="regName" placeholder="Aapka Poora Naam" required>
+                <select id="regService">
+                    <option value="">Kya kaam karte hain?</option>
+                    <option value="Plumber">Plumber (Nal wala)</option>
+                    <option value="Electrician">Electrician (Bijli wala)</option>
+                    <option value="Carpenter">Carpenter (Lakdi wala)</option>
+                    <option value="home tutor">home tutor </option>
+                    <option value="gardner">gardner (maali)</option>
+                    <option value="cleaner">cleaner (safai wala)</option>
+                    <option value="barber">barber (baal katne wala)</option>
+                </select>
+                <input type="number" id="regExp" placeholder="Kitne saal ka tajurba (Experience)?" required>
+                <input type="text" id="regCity" placeholder="Aapka Shehar" required>
+                <input type="text" id="regPhone" placeholder="Mobile Number (98765xxxxx)" required>
+                <button type="submit" class="submit-btn">Register Karein</button>
+            </form>
+        </div>
+    </div>
+
+    
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="script.js"></script>
+</body>
+ </html> 
+
+ 
