@@ -1,4 +1,7 @@
+const { Kafka } = require('kafkajs');
+const fs = require('fs');
 const express = require('express');
+
 const mysql = require('mysql2/promise');
 const cors = require('cors');
 const Razorpay = require('razorpay');
@@ -6,6 +9,32 @@ const crypto = require('crypto');
 require('dotenv').config();
 
 const app = express();
+// Kafka connection
+const kafka = new Kafka({
+    clientId: 'home-service',
+    brokers: process.env.KAFKA_BROKERS.split(','),
+    ssl: {
+        ca: [fs.readFileSync('./aiven-ca.pem', 'utf-8')],
+    },
+    sasl: {
+        mechanism: 'plain',
+        username: process.env.KAFKA_USERNAME,
+        password: process.env.KAFKA_PASSWORD,
+    },
+});
+
+
+
+const producer = kafka.producer();
+
+async function connectKafka() {
+    try {
+        await producer.connect();
+        console.log('Kafka connected successfully!');
+    } catch (error) {
+        console.error('Kafka connection failed:', error.message);
+    }
+}
 const PORT = Number(process.env.PORT) || 3000;
 
 // Security: keep secrets in environment variables, never in source code.
@@ -38,14 +67,18 @@ const razorpay = new Razorpay({
 
 const db = mysql.createPool({
     host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER,
     password: process.env.DB_PASS,
     database: process.env.DB_NAME,
+     ssl: {
+        rejectUnauthorized: false
+    },
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
 });
-
+ 
 // Public Razorpay key only. Never send RZP_KEY_SECRET to the browser.
 app.get('/api/config', (req, res) => {
     res.json({ razorpayKeyId: process.env.RZP_KEY_ID });
@@ -203,7 +236,25 @@ app.use((err, req, res, next) => {
     console.error('Unhandled error:', err.message);
     res.status(500).json({ message: 'Internal server error.' });
 });
+ 
 
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+app.get("/api/workers", async (req, res) => {
+    try {
+        const [rows] = await db.query("SELECT * FROM workers");
+        res.json(rows);
+    } catch (error) {
+        console.error("Database error:", error);
+        res.status(500).json({ error: "Database error" });
+    }
 });
+
+
+async function startServer() {
+    await connectKafka();
+
+    app.listen(PORT, () => {
+        console.log(`Server running on port ${PORT}`);
+    });
+}
+
+startServer();
