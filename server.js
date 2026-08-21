@@ -13,9 +13,9 @@ const app = express();
 const kafka = new Kafka({
     clientId: 'home-service',
     brokers: process.env.KAFKA_BROKERS.split(','),
-    ssl: {
-        ca: [fs.readFileSync('./aiven-ca.pem', 'utf-8')],
-    },
+   ssl: {
+    rejectUnauthorized: false
+},
     sasl: {
         mechanism: 'plain',
         username: process.env.KAFKA_USERNAME,
